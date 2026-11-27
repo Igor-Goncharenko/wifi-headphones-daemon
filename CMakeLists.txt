@@ -1,24 +1,61 @@
 cmake_minimum_required(VERSION 3.15)
-project(WiFiHeadphonesDaemon VERSION 0.1.0)
+project(WiFiHeadphonesDaemon VERSION 0.1.0 LANGUAGES C)
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
-set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wall -Wextra -Werror -O0 -ggdb")
+
+# --- Mongoose library -----------------------------------------------------
+
+if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/libs/mongoose/mongoose.c")
+    message(FATAL_ERROR "Mongoose submodule missing. Run: git submodule update --init")
+endif()
+
+add_library(mongoose STATIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/libs/mongoose/mongoose.c
+)
+
+target_include_directories(mongoose SYSTEM PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/libs/mongoose
+)
+target_compile_definitions(mongoose PRIVATE
+    _DEFAULT_SOURCE
+)
+target_compile_options(mongoose PRIVATE
+    -w
+)
+
+# --- Main executable ------------------------------------------------------
+
+find_package(Threads REQUIRED)
 
 set(SRC
     src/main.c
     src/app.c
     src/logger.c
+    src/control_api.c
 )
 
 add_executable(${PROJECT_NAME} ${SRC})
 
+add_compile_definitions(_POSIX_C_SOURCE=200809L)
 
 target_include_directories(${PROJECT_NAME} PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+
+target_compile_options(${PROJECT_NAME} PRIVATE
+    -Wall
+    -Wextra
+    -Werror
+    $<$<CONFIG:Debug>:-O0 -ggdb>
+)
+
+target_link_libraries(${PROJECT_NAME} PRIVATE
+    mongoose
+    Threads::Threads
 )
 
 # --- Code quality tooling -------------------------------------------------
@@ -50,4 +87,3 @@ if(CLANG_TIDY)
         COMMENT "Running clang-tidy"
     )
 endif()
-

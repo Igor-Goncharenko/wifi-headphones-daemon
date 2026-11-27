@@ -1,5 +1,6 @@
 #include "app.h"
 
+#include "control_api.h"
 #include "logger.h"
 
 #include <stdbool.h>
@@ -44,6 +45,11 @@ bool app_init(void) {
     app.state = APP_STATE_UNINITIALIZED;
     mtx_unlock(&app.fsm_lock);
 
+    if (!control_api_start()) {
+        log_error("app_init: control_api_start failed");
+        goto error;
+    }
+
     // Call after all initializations
     if (!app_dispatch_event(APP_EVENT_INIT_FINISHED, NULL)) {
         goto error;
@@ -58,12 +64,15 @@ error:
     app.state = APP_STATE_INIT_FAILED;
     mtx_unlock(&app.fsm_lock);
     app_destroy();
+    control_api_stop();
     return false;
 }
 
 void app_stop(void) {
     (void)app_dispatch_event(APP_EVENT_STOP_REQUEST, NULL);
     // Wait for all task to finish and then destroy
+    control_api_stop();
+    // And then destroy
     app_destroy();
     log_debug("app_stop finished");
 }
