@@ -35,7 +35,8 @@ set(SRC
     src/main.c
     src/app.c
     src/logger.c
-    src/control_api.c
+    src/control_api/server.c
+    src/control_api/router.c
 )
 
 add_executable(${PROJECT_NAME} ${SRC})
@@ -62,7 +63,9 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
 
 file(GLOB_RECURSE TOOLING_SOURCES CONFIGURE_DEPENDS
     ${CMAKE_CURRENT_SOURCE_DIR}/src/*.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/**/*.c
     ${CMAKE_CURRENT_SOURCE_DIR}/include/*.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/**/*.h
 )
 
 find_program(CLANG_FORMAT clang-format)

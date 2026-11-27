@@ -1,5 +1,5 @@
-#ifndef WHD_CONTROL_API_H
-#define WHD_CONTROL_API_H
+#ifndef WHD_CONTROL_API_SERVER_H
+#define WHD_CONTROL_API_SERVER_H
 
 #include <mongoose.h>
 #include <stdatomic.h>
@@ -16,4 +16,4 @@ typedef struct ControlApiServer {
 bool control_api_start(void);
 void control_api_stop(void);
 
-#endif /* WHD_CONTROL_API_H */
+#endif /* WHD_CONTROL_API_SERVER_H */

@@ -1,6 +1,6 @@
 #include "app.h"
 
-#include "control_api.h"
+#include "control_api/server.h"
 #include "logger.h"
 
 #include <stdbool.h>

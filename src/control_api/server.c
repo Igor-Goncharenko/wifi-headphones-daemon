@@ -1,5 +1,6 @@
-#include "control_api.h"
+#include "control_api/server.h"
 
+#include "control_api/router.h"
 #include "logger.h"
 
 #include <mongoose.h>
@@ -9,12 +10,23 @@
 
 static ControlApiServer server;
 
-static void ev_handler(struct mg_connection *c, int ev, void *ev_data) {
-    if (ev == MG_EV_OPEN && c->is_listening) {
-        server.wakeup_conn_id = c->id;
-    } else if (ev == MG_EV_HTTP_MSG) {
-        struct mg_http_serve_opts opts = {.root_dir = "."};  // Serve local dir
-        mg_http_serve_dir(c, ev_data, &opts);
+static void ev_handler(struct mg_connection *conn, int ev, void *ev_data) {
+    if (ev == MG_EV_HTTP_MSG) {
+        struct mg_http_message *hm = (struct mg_http_message *)ev_data;
+        HttpMethod method = router_parse_method(hm->method);
+        RouteMatch match = router_match(hm->uri, method);
+
+        if (match.status == 200) {
+            if (match.handler != NULL) {
+                match.handler(conn, hm, match.args);
+            } else {
+                mg_http_reply(conn, 501, "", "Not Implemented\n");
+            }
+        } else if (match.status == 405) {
+            mg_http_reply(conn, 405, "", "Method Not Allowed\n");
+        } else {
+            mg_http_reply(conn, 404, "", "Not Found\n");
+        }
     }
 }
 
