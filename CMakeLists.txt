@@ -54,6 +54,10 @@ target_compile_options(${PROJECT_NAME} PRIVATE
     $<$<CONFIG:Debug>:-O0 -ggdb>
 )
 
+target_compile_definitions(${PROJECT_NAME} PRIVATE
+    WHD_VERSION="${PROJECT_VERSION}"
+)
+
 target_link_libraries(${PROJECT_NAME} PRIVATE
     mongoose
     Threads::Threads

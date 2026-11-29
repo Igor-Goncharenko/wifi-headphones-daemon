@@ -5,6 +5,8 @@
 #include <stdbool.h>
 #include <stddef.h>
 
+#define JSON_HDR "Content-Type: application/json\r\n"
+
 typedef enum HttpMethod {
     HTTP_UNKNOWN = 0U,
     HTTP_GET = (1U << 0U),
@@ -15,8 +17,8 @@ typedef enum HttpMethod {
     HTTP_OPTIONS = (1U << 5U),
 } HttpMethod;
 
-typedef int (*RouteHandler)(struct mg_connection *c, struct mg_http_message *hm,
-                            const struct mg_str *args);
+typedef bool (*RouteHandler)(struct mg_connection *c, struct mg_http_message *hm,
+                             const struct mg_str *args);
 
 typedef struct RoutePrefix {
     const char *path;

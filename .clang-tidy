@@ -44,6 +44,7 @@ Checks: >
   -misc-const-correctness,
   -misc-include-cleaner,
   -misc-non-private-member-variables-in-classes,
+  -modernize-macro-to-enum,
   -modernize-avoid-c-arrays,
   -modernize-return-braced-init-list,
   -modernize-use-auto,
