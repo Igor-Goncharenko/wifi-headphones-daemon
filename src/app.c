@@ -10,7 +10,10 @@
 #include <string.h>
 #include <threads.h>
 
-static App app;
+static App app = {
+    .initialized = false,
+    .state = APP_STATE_UNINITIALIZED,
+};
 
 static const AppStateHandler FSM_HANDLERS[] = {
     {
@@ -34,12 +37,11 @@ static const AppStateHandler FSM_HANDLERS[] = {
 };
 static const size_t FSM_HANDLERS_COUNT = sizeof(FSM_HANDLERS) / sizeof(FSM_HANDLERS[0]);
 
-static void app_destroy(void) {
-    discovery_destroy();
-    mtx_destroy(&app.fsm_lock);
-}
-
 bool app_init(void) {
+    if (app.initialized) {
+        log_error("app already initialized");
+        return false;
+    }
     if (mtx_init(&app.fsm_lock, mtx_plain) != thrd_success) {
         app.state = APP_STATE_INIT_FAILED;
         return false;
@@ -48,7 +50,7 @@ bool app_init(void) {
     app.state = APP_STATE_UNINITIALIZED;
     mtx_unlock(&app.fsm_lock);
 
-    if (!control_api_start()) {
+    if (!control_api_init()) {
         log_error("control_api_start failed");
         goto error;
     }
@@ -60,18 +62,17 @@ bool app_init(void) {
 
     if (!device_manager_init()) {
         log_error("device_manager_init failed");
-        device_manager_destroy();
         goto error;
     }
 
     // Call after all initializations
     if (!app_dispatch_event(APP_EVENT_INIT_FINISHED, NULL)) {
         log_error("app_dispatch_event failed");
-        device_manager_destroy();
         goto error;
     }
 
     log_debug("finished successfully");
+    app.initialized = true;
     return true;
 
 error:
@@ -79,18 +80,27 @@ error:
     mtx_lock(&app.fsm_lock);
     app.state = APP_STATE_INIT_FAILED;
     mtx_unlock(&app.fsm_lock);
-    app_destroy();
-    control_api_stop();
+    control_api_destroy();
+    discovery_destroy();
+    device_manager_destroy();
+    mtx_destroy(&app.fsm_lock);
     return false;
 }
 
-void app_stop(void) {
+void app_destroy(void) {
+    if (!app.initialized) {
+        log_warn("app not initialized");
+        return;
+    }
+
     (void)app_dispatch_event(APP_EVENT_STOP_REQUEST, NULL);
-    // Wait for all task to finish and then destroy
-    control_api_stop();
+    control_api_destroy();
     discovery_stop();
-    // And then destroy
-    app_destroy();
+    discovery_destroy();
+
+    mtx_destroy(&app.fsm_lock);
+
+    app.initialized = false;
     log_debug("finished");
 }
 

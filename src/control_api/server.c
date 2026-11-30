@@ -8,7 +8,7 @@
 #include <stdbool.h>
 #include <threads.h>
 
-static ControlApiServer server;
+static ControlApiServer server = {.initialized = false};
 
 static void ev_handler(struct mg_connection *conn, int ev, void *ev_data) {
     if (ev == MG_EV_HTTP_MSG) {
@@ -40,7 +40,12 @@ static int control_api_thread(void *arg) {
     return 0;
 }
 
-static bool control_api_init(void) {
+bool control_api_init(void) {
+    if (server.initialized) {
+        log_error("control api server already initialized");
+        return false;
+    }
+
     // Init event manager
     mg_mgr_init(&server.mgr);
     mg_wakeup_init(&server.mgr);
@@ -51,33 +56,24 @@ static bool control_api_init(void) {
         return false;
     }
 
-    atomic_store(&server.running, false);
-    return true;
-}
-
-static void control_api_destroy(void) {
-    mg_mgr_free(&server.mgr);
-}
-
-bool control_api_start(void) {
-    if (atomic_load(&server.running)) {
-        return false;
-    }
-    if (!control_api_init()) {
-        log_error("control_api_init failed");
-        return false;
-    }
     atomic_store(&server.running, true);
     if (thrd_create(&server.thread, control_api_thread, NULL) != thrd_success) {
         log_error("failed to create thread");
         atomic_store(&server.running, false);
-        control_api_destroy();
+        mg_mgr_free(&server.mgr);
         return false;
     }
+
+    server.initialized = true;
     return true;
 }
 
-void control_api_stop(void) {
+void control_api_destroy(void) {
+    if (!server.initialized) {
+        log_warn("control api server not initialized");
+        return;
+    }
+
     if (!atomic_exchange(&server.running, false)) {
         return;
     }
@@ -85,5 +81,6 @@ void control_api_stop(void) {
     if (thrd_join(server.thread, NULL) != thrd_success) {
         log_error("failed to thrd_join");
     }
-    control_api_destroy();
+
+    mg_mgr_free(&server.mgr);
 }

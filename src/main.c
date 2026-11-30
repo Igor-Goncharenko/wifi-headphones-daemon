@@ -72,7 +72,7 @@ int main(void) {
         pause();
     }
 
-    app_stop();
+    app_destroy();
     logger_destroy();
     return EXIT_SUCCESS;
 }

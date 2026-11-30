@@ -49,6 +49,8 @@ typedef struct LoggerQueue {
 } LoggerQueue;
 
 typedef struct Logger {
+    bool initialized;
+
     LoggerFile files[LOGGER_MAX_FILES];
     size_t n_files;
     LoggerQueue q;

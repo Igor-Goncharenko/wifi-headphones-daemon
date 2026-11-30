@@ -38,6 +38,8 @@ typedef struct AppStateHandler {
  ************************************************/
 
 typedef struct App {
+    bool initialized;
+
     AppState state;
     mtx_t fsm_lock;
 } App;
@@ -53,7 +55,7 @@ bool app_init(void);
  * Stops all threads and performs cleanup.
  * Must be called once at the end of operation.
  */
-void app_stop(void);
+void app_destroy(void);
 
 AppState app_get_state(void);
 

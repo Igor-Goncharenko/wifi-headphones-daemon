@@ -7,7 +7,7 @@
 #include <string.h>
 #include <threads.h>
 
-static Logger logger = {0};
+static Logger logger = {.initialized = false};
 
 static const char *level_to_str(LogLevel level) {
     switch (level) {
@@ -193,10 +193,20 @@ static void logger_queue_destroy(void) {
 }
 
 bool logger_init(void) {
-    return logger_queue_init();
+    if (logger.initialized) {
+        return false;
+    }
+    if (!logger_queue_init()) {
+        return false;
+    }
+    logger.initialized = true;
+    return true;
 }
 
 void logger_destroy(void) {
+    if (!logger.initialized) {
+        return;
+    }
     logger_queue_destroy();
     for (size_t i = 0; i < logger.n_files; i++) {
         fclose(logger.files[i].fptr);

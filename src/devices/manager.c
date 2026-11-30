@@ -6,7 +6,7 @@
 #include <stdbool.h>
 #include <threads.h>
 
-static DeviceManager manager;
+static DeviceManager manager = {.initialized = false};
 
 static void sleep_ms(long ms) {
     struct timespec ts = {

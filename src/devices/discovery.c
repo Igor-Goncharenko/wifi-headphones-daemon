@@ -6,7 +6,7 @@
 #include <stdbool.h>
 #include <threads.h>
 
-static DiscoveryServer server;
+static DiscoveryServer server = {.initialized = false};
 
 /* Sleep for `ms` milliseconds. Short enough to react to flag changes. */
 static void sleep_ms(long ms) {
@@ -56,6 +56,10 @@ static int discovery_starter(void *arg) {
 }
 
 bool discovery_init(void) {
+    if (server.initialized) {
+        log_error("discovery server already initialized");
+        return false;
+    }
     if (mtx_init(&server.api_mtx, mtx_plain) != thrd_success) {
         log_error("discovery: mtx_init failed");
         return false;
@@ -64,12 +68,19 @@ bool discovery_init(void) {
     atomic_init(&server.starter_running, false);
     atomic_init(&server.time_left, 0);
     server.starter_thrd_valid = false;
+
+    server.initialized = true;
     return true;
 }
 
 void discovery_destroy(void) {
+    if (!server.initialized) {
+        log_warn("discovery server not initialized");
+        return;
+    }
     (void)discovery_stop();
     mtx_destroy(&server.api_mtx);
+    server.initialized = false;
 }
 
 bool discovery_start(int duration) {

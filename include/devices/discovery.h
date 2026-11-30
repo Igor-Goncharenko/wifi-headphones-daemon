@@ -6,6 +6,8 @@
 #include <threads.h>
 
 typedef struct DiscoveryServer {
+    bool initialized;
+
     atomic_bool discovery_running;
     thrd_t discovery_thrd;
 
