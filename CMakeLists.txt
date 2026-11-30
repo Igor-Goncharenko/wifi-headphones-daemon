@@ -62,6 +62,7 @@ set(SRC
     src/control_api/dto.c
 
     src/devices/discovery.c
+    src/devices/manager.c
 )
 
 add_executable(${PROJECT_NAME} ${SRC})

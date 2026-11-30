@@ -2,6 +2,7 @@
 
 #include "control_api/server.h"
 #include "devices/discovery.h"
+#include "devices/manager.h"
 #include "logger.h"
 
 #include <stdbool.h>
@@ -57,9 +58,16 @@ bool app_init(void) {
         goto error;
     }
 
+    if (!device_manager_init()) {
+        log_error("device_manager_init failed");
+        device_manager_destroy();
+        goto error;
+    }
+
     // Call after all initializations
     if (!app_dispatch_event(APP_EVENT_INIT_FINISHED, NULL)) {
         log_error("app_dispatch_event failed");
+        device_manager_destroy();
         goto error;
     }
 
