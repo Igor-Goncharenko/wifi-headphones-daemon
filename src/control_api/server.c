@@ -46,7 +46,7 @@ static bool control_api_init(void) {
     mg_wakeup_init(&server.mgr);
     // Setup listener
     if (mg_http_listen(&server.mgr, "http://localhost:8000", ev_handler, NULL) == NULL) {
-        log_error("control_api_init: mg_http_listen failed");
+        log_error("mg_http_listen failed");
         mg_mgr_free(&server.mgr);
         return false;
     }
@@ -64,12 +64,12 @@ bool control_api_start(void) {
         return false;
     }
     if (!control_api_init()) {
-        log_error("control_api_start: control_api_init failed");
+        log_error("control_api_init failed");
         return false;
     }
     atomic_store(&server.running, true);
     if (thrd_create(&server.thread, control_api_thread, NULL) != thrd_success) {
-        log_error("control_api_start: failed to create thread");
+        log_error("failed to create thread");
         atomic_store(&server.running, false);
         control_api_destroy();
         return false;
@@ -83,7 +83,7 @@ void control_api_stop(void) {
     }
     mg_wakeup(&server.mgr, server.wakeup_conn_id, NULL, 0);
     if (thrd_join(server.thread, NULL) != thrd_success) {
-        log_error("control_api_stop: failed to thrd_join");
+        log_error("failed to thrd_join");
     }
     control_api_destroy();
 }

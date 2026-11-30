@@ -48,17 +48,6 @@
 #define reply_unknown_error(conn, device_id, ...) \
     reply_error((conn), 500, UNKNOWN_ERROR, (device_id), __VA_ARGS__)
 
-// static void reply_error(struct mg_connection *c, int code, ErrorModelTypes type,
-//                         const IdDTO *device_id, const char *msg, size_t msg_len) {
-//     char *resp = get_error(type, device_id, msg, msg_len);
-//     if (resp == NULL) {
-//         log_error("reply_error: get_error failed");
-//         return;
-//     }
-//     mg_http_reply(c, code, JSON_HDR, "%s", resp);
-//     free(resp);
-// }
-
 // Gets device id from uri
 static bool get_device_id(IdDTO device_id, const struct mg_str arg) {
     if (arg.len == 0 || arg.len >= ID_DTO_LENGTH) {
@@ -79,7 +68,7 @@ static bool system_status_handler(struct mg_connection *c, struct mg_http_messag
 
     char *resp = get_system_status();
     if (resp == NULL) {
-        log_error("system_status_handler: get_system_status failed");
+        log_error("get_system_status failed");
         reply_internal_error(c, NULL, "system_status_handler: get_system_status failed");
         return false;
     }
@@ -97,7 +86,7 @@ static bool devices_handler(struct mg_connection *c, struct mg_http_message *hm,
 
     char *resp = get_devices_data();
     if (resp == NULL) {
-        log_error("devices_handler: get_devices_data failed");
+        log_error("get_devices_data failed");
         reply_internal_error(c, NULL, "devices_handler: get_devices_data failed");
         return false;
     }
@@ -112,7 +101,7 @@ static bool devices_discovery_start_handler(struct mg_connection *c, struct mg_h
                                             const struct mg_str *args) {
     (void)hm;
     (void)args;
-    log_info("devices_discovery_start_handler: Discovery start request");
+    log_info("Discovery start request");
     reply_ok(c, NULL, "Discovery started");
     return true;
 }
@@ -121,7 +110,7 @@ static bool devices_discovery_stop_handler(struct mg_connection *c, struct mg_ht
                                            const struct mg_str *args) {
     (void)hm;
     (void)args;
-    log_info("devices_discovery_start_handler: Discovery stop request");
+    log_info("Discovery stop request");
     reply_ok(c, NULL, "Discovery stopped");
     return true;
 }
@@ -342,7 +331,7 @@ RouteMatch router_match(struct mg_str uri, HttpMethod method) {
 
     size_t prefix_i = router_get_prefix_i(uri);
     if (prefix_i == (size_t)-1) {
-        log_debug("router_match: invalid path prefix: %.*s", (int)uri.len, uri.buf);
+        log_debug("invalid path prefix: %.*s", (int)uri.len, uri.buf);
         return res;
     }
 

@@ -46,7 +46,7 @@ bool app_init(void) {
     mtx_unlock(&app.fsm_lock);
 
     if (!control_api_start()) {
-        log_error("app_init: control_api_start failed");
+        log_error("control_api_start failed");
         goto error;
     }
 
@@ -55,7 +55,7 @@ bool app_init(void) {
         goto error;
     }
 
-    log_debug("app_init finished successfully");
+    log_debug("finished successfully");
     return true;
 
 error:
@@ -74,7 +74,7 @@ void app_stop(void) {
     control_api_stop();
     // And then destroy
     app_destroy();
-    log_debug("app_stop finished");
+    log_debug("finished");
 }
 
 AppState app_get_state(void) {
@@ -105,7 +105,7 @@ bool app_dispatch_event(AppEvent event, void *event_data) {
         }
     }
 
-    log_debug("app_dispatch_event finished");
+    log_debug("finished");
     mtx_unlock(&app.fsm_lock);
     return transitioned;
 }

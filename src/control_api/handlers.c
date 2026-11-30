@@ -96,7 +96,7 @@ static bool DeviceDTO_update(DeviceDTO **dto, size_t *n_dto) {
     *dto = (DeviceDTO *)malloc(sizeof(DeviceDTO) * (*n_dto));
     if (*dto == NULL) {
         *n_dto = 0;
-        log_error("DeviceDTO_update: malloc failed");
+        log_error("malloc failed");
         return false;
     }
 
@@ -128,7 +128,7 @@ static bool VolumeDataDTO_update(VolumeDataDTO *dto, const char *device_id) {
 
     int written = snprintf(dto->device_id, sizeof(dto->device_id), "%s", device_id);
     if (written < 0 || (size_t)written >= sizeof(dto->device_id)) {
-        log_error("VolumeDataDTO_update: invalid device_id length");
+        log_error("invalid device_id length");
         return false;
     }
 
@@ -143,7 +143,7 @@ static bool VolumeDataDTO_apply(VolumeDataDTO *dto) {
     }
 
     if (dto->volume < 0 || dto->volume > 100) {
-        log_error("VolumeDataDTO_apply: volume out of range (%d)", dto->volume);
+        log_error("volume out of range (%d)", dto->volume);
         return false;
     }
 
@@ -175,7 +175,7 @@ char *set_volume_data(const char *device_id, const char *json_str, size_t json_s
 
     int written = snprintf(dto.device_id, sizeof(dto.device_id), "%s", device_id);
     if (written < 0 || (size_t)written >= sizeof(dto.device_id)) {
-        log_error("set_volume_data: invalid device_id length");
+        log_error("invalid device_id length");
         return NULL;
     }
 
@@ -194,7 +194,7 @@ static bool BatteryDataDTO_update(BatteryDataDTO *dto, const char *device_id) {
 
     int written = snprintf(dto->device_id, sizeof(dto->device_id), "%s", device_id);
     if (written < 0 || (size_t)written >= sizeof(dto->device_id)) {
-        log_error("BatteryDataDTO_update: invalid device_id length");
+        log_error("invalid device_id length");
         return false;
     }
 
@@ -231,7 +231,7 @@ char *get_error(ErrorModelTypes type, const IdDTO *device_id, const char *msg, s
     }
 
     if (time(&dto.time) == (time_t)-1) {
-        log_error("get_error: time() failed");
+        log_error("time() failed");
         return NULL;
     }
 
@@ -244,7 +244,7 @@ char *get_error(ErrorModelTypes type, const IdDTO *device_id, const char *msg, s
 
 char *get_error_fmt(ErrorModelTypes type, const IdDTO *device_id, const char *fmt, ...) {
     if (fmt == NULL) {
-        log_error("get_error_fmt: fmt is NULL");
+        log_error("fmt is NULL");
         return NULL;
     }
 
@@ -256,11 +256,11 @@ char *get_error_fmt(ErrorModelTypes type, const IdDTO *device_id, const char *fm
     va_end(ap);
 
     if (n < 0) {
-        log_error("get_error_fmt: vsnprintf failed");
+        log_error("vsnprintf failed");
         return NULL;
     }
     if ((size_t)n >= sizeof(buf)) {
-        log_warn("get_error_fmt: message truncated (%d >= %zu)", n, sizeof(buf));
+        log_warn("message truncated (%d >= %zu)", n, sizeof(buf));
         n = (int)(sizeof(buf) - 1);
     }
 

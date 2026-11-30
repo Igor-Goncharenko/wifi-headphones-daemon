@@ -13,27 +13,27 @@
 
 char *SystemStatusDTO_to_json(const SystemStatusDTO *dto) {
     if (dto == NULL) {
-        log_error("SystemStatusDTO_to_json: dto is NULL");
+        log_error("dto is NULL");
         return NULL;
     }
 
     cJSON *json = cJSON_CreateObject();
     if (json == NULL) {
-        log_error("SystemStatusDTO_to_json: failed to create object");
+        log_error("failed to create object");
         return NULL;
     }
 
     if (cJSON_AddStringToObject(json, "version", dto->version) == NULL ||
         cJSON_AddStringToObject(json, "status", dto->status) == NULL ||
         cJSON_AddNumberToObject(json, "uptime", dto->uptime) == NULL) {
-        log_error("SystemStatusDTO_to_json: failed to add fields");
+        log_error("failed to add fields");
         cJSON_Delete(json);
         return NULL;
     }
 
     char *string = cJSON_PrintUnformatted(json);
     if (string == NULL) {
-        log_error("SystemStatusDTO_to_json: failed to print JSON");
+        log_error("failed to print JSON");
     }
 
     cJSON_Delete(json);
@@ -91,26 +91,26 @@ static cJSON *DeviceDTO_to_cjson(const DeviceDTO *dto) {
 
 char *DeviceDTO_to_json(const DeviceDTO *dto, size_t n_dto) {
     if (dto == NULL && n_dto > 0) {
-        log_error("DeviceDTO_to_json: dto is NULL");
+        log_error("dto is NULL");
         return NULL;
     }
 
     cJSON *array = cJSON_CreateArray();
     if (array == NULL) {
-        log_error("DeviceDTO_to_json: failed to create array");
+        log_error("failed to create array");
         return NULL;
     }
 
     for (size_t i = 0; i < n_dto; i++) {
         cJSON *item = DeviceDTO_to_cjson(&dto[i]);
         if (item == NULL) {
-            log_error("DeviceDTO_to_json: failed to serialize item");
+            log_error("failed to serialize item");
             cJSON_Delete(array);
             return NULL;
         }
 
         if (!cJSON_AddItemToArray(array, item)) {
-            log_error("DeviceDTO_to_json: failed to add item to array");
+            log_error("failed to add item to array");
             cJSON_Delete(item);
             cJSON_Delete(array);
             return NULL;
@@ -119,7 +119,7 @@ char *DeviceDTO_to_json(const DeviceDTO *dto, size_t n_dto) {
 
     char *string = cJSON_PrintUnformatted(array);
     if (string == NULL) {
-        log_error("DeviceDTO_to_json: failed to print JSON");
+        log_error("failed to print JSON");
     }
 
     cJSON_Delete(array);
@@ -132,27 +132,27 @@ char *DeviceDTO_to_json(const DeviceDTO *dto, size_t n_dto) {
 
 char *VolumeDataDTO_to_json(const VolumeDataDTO *dto) {
     if (dto == NULL) {
-        log_error("VolumeDataDTO_to_json: dto is NULL");
+        log_error("dto is NULL");
         return NULL;
     }
 
     cJSON *json = cJSON_CreateObject();
     if (json == NULL) {
-        log_error("VolumeDataDTO_to_json: failed to create object");
+        log_error("failed to create object");
         return NULL;
     }
 
     if (cJSON_AddStringToObject(json, "device_id", dto->device_id) == NULL ||
         cJSON_AddNumberToObject(json, "volume", dto->volume) == NULL ||
         cJSON_AddNumberToObject(json, "old_volume", dto->old_volume) == NULL) {
-        log_error("VolumeDataDTO_to_json: failed to add fields");
+        log_error("failed to add fields");
         cJSON_Delete(json);
         return NULL;
     }
 
     char *string = cJSON_PrintUnformatted(json);
     if (string == NULL) {
-        log_error("VolumeDataDTO_to_json: failed to print JSON");
+        log_error("failed to print JSON");
     }
 
     cJSON_Delete(json);
@@ -161,7 +161,7 @@ char *VolumeDataDTO_to_json(const VolumeDataDTO *dto) {
 
 bool VolumeDataDTO_from_json(const char *json_str, size_t len, VolumeDataDTO *dto) {
     if (json_str == NULL || len == 0 || dto == NULL) {
-        log_error("VolumeDataDTO_from_json: invalid arguments");
+        log_error("invalid arguments");
         return false;
     }
 
@@ -174,14 +174,14 @@ bool VolumeDataDTO_from_json(const char *json_str, size_t len, VolumeDataDTO *dt
     }
 
     if (!cJSON_IsObject(json)) {
-        log_error("VolumeDataDTO_from_json: invalid JSON object");
+        log_error("invalid JSON object");
         cJSON_Delete(json);
         return false;
     }
 
     const cJSON *volume = cJSON_GetObjectItemCaseSensitive(json, "volume");
     if (!cJSON_IsNumber(volume)) {
-        log_error("VolumeDataDTO_from_json: invalid volume");
+        log_error("invalid volume");
         cJSON_Delete(json);
         return false;
     }
@@ -197,27 +197,27 @@ bool VolumeDataDTO_from_json(const char *json_str, size_t len, VolumeDataDTO *dt
 
 char *BatteryDataDTO_to_json(const BatteryDataDTO *dto) {
     if (dto == NULL) {
-        log_error("BatteryDataDTO_to_json: dto is NULL");
+        log_error("dto is NULL");
         return NULL;
     }
 
     cJSON *json = cJSON_CreateObject();
     if (json == NULL) {
-        log_error("BatteryDataDTO_to_json: failed to create object");
+        log_error("failed to create object");
         return NULL;
     }
 
     if (cJSON_AddStringToObject(json, "device_id", dto->device_id) == NULL ||
         cJSON_AddNumberToObject(json, "battery", dto->battery) == NULL ||
         cJSON_AddBoolToObject(json, "charging", (cJSON_bool)dto->charging) == NULL) {
-        log_error("BatteryDataDTO_to_json: failed to add fields");
+        log_error("failed to add fields");
         cJSON_Delete(json);
         return NULL;
     }
 
     char *string = cJSON_PrintUnformatted(json);
     if (string == NULL) {
-        log_error("BatteryDataDTO_to_json: failed to print JSON");
+        log_error("failed to print JSON");
     }
 
     cJSON_Delete(json);
@@ -264,23 +264,23 @@ const char *ErrorModelTypes_to_string(ErrorModelTypes type) {
 
 char *ErrorModelDTO_to_json(const ErrorModelDTO *dto) {
     if (dto == NULL) {
-        log_error("ErrorModelDTO_to_json: dto is NULL");
+        log_error("dto is NULL");
         return NULL;
     }
     /* code and message: required */
     if (dto->code == NULL) {
-        log_error("ErrorModelDTO_to_json: code is NULL");
+        log_error("code is NULL");
         return NULL;
     }
 
     cJSON *json = cJSON_CreateObject();
     if (json == NULL) {
-        log_error("ErrorModelDTO_to_json: failed to create object");
+        log_error("failed to create object");
         return NULL;
     }
     if (cJSON_AddStringToObject(json, "code", dto->code) == NULL ||
         cJSON_AddStringToObject(json, "message", dto->message) == NULL) {
-        log_error("ErrorModelDTO_to_json: failed to add required fields");
+        log_error("failed to add required fields");
         cJSON_Delete(json);
         return NULL;
     }
@@ -289,12 +289,12 @@ char *ErrorModelDTO_to_json(const ErrorModelDTO *dto) {
     if (dto->time != (time_t)0) {
         char timestamp[32];
         if (!format_iso8601_utc(dto->time, timestamp, sizeof(timestamp))) {
-            log_error("ErrorModelDTO_to_json: failed to format timestamp");
+            log_error("failed to format timestamp");
             cJSON_Delete(json);
             return NULL;
         }
         if (cJSON_AddStringToObject(json, "timestamp", timestamp) == NULL) {
-            log_error("ErrorModelDTO_to_json: failed to add timestamp");
+            log_error("failed to add timestamp");
             cJSON_Delete(json);
             return NULL;
         }
@@ -307,7 +307,7 @@ char *ErrorModelDTO_to_json(const ErrorModelDTO *dto) {
         id_buf[ID_DTO_LENGTH] = '\0';
 
         if (cJSON_AddStringToObject(json, "device_id", id_buf) == NULL) {
-            log_error("ErrorModelDTO_to_json: failed to add device_id");
+            log_error("failed to add device_id");
             cJSON_Delete(json);
             return NULL;
         }
@@ -315,7 +315,7 @@ char *ErrorModelDTO_to_json(const ErrorModelDTO *dto) {
 
     char *string = cJSON_PrintUnformatted(json);
     if (string == NULL) {
-        log_error("ErrorModelDTO_to_json: failed to print JSON");
+        log_error("failed to print JSON");
     }
 
     cJSON_Delete(json);
