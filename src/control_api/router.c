@@ -99,10 +99,15 @@ static bool devices_handler(struct mg_connection *c, struct mg_http_message *hm,
 
 static bool devices_discovery_start_handler(struct mg_connection *c, struct mg_http_message *hm,
                                             const struct mg_str *args) {
-    (void)hm;
     (void)args;
+
     log_info("Discovery start request");
-    reply_ok(c, NULL, "Discovery started");
+
+    if (!start_discovery(hm->body.buf, hm->body.len)) {
+        reply_internal_error(c, NULL, "devices_discovery_start_handler: start_discovery failed");
+    } else {
+        reply_ok(c, NULL, "Discovery started");
+    }
     return true;
 }
 
@@ -110,8 +115,11 @@ static bool devices_discovery_stop_handler(struct mg_connection *c, struct mg_ht
                                            const struct mg_str *args) {
     (void)hm;
     (void)args;
-    log_info("Discovery stop request");
-    reply_ok(c, NULL, "Discovery stopped");
+    if (!stop_discovery()) {
+        reply_internal_error(c, NULL, "devices_discovery_start_handler: stop_discovery failed");
+    } else {
+        reply_ok(c, NULL, "Discovery stopped");
+    }
     return true;
 }
 

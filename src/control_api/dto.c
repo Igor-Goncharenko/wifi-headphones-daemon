@@ -225,6 +225,42 @@ char *BatteryDataDTO_to_json(const BatteryDataDTO *dto) {
 }
 
 /************************************************
+ * DiscoveryDTO *
+ ************************************************/
+
+bool DiscoveryRequestDTO_from_json(const char *json_str, size_t len, DiscoveryRequestDTO *dto) {
+    if (json_str == NULL || len == 0 || dto == NULL) {
+        log_error("invalid arguments");
+        return false;
+    }
+
+    memset(dto, 0, sizeof(*dto));
+    cJSON *json = NULL;
+    if (len == (size_t)-1) {
+        json = cJSON_Parse(json_str);
+    } else {
+        json = cJSON_ParseWithLength(json_str, len);
+    }
+
+    if (!cJSON_IsObject(json)) {
+        log_error("invalid JSON object");
+        cJSON_Delete(json);
+        return false;
+    }
+
+    const cJSON *volume = cJSON_GetObjectItemCaseSensitive(json, "duration");
+    if (!cJSON_IsNumber(volume)) {
+        log_error("invalid volume");
+        cJSON_Delete(json);
+        return false;
+    }
+    dto->duration = volume->valueint;
+
+    cJSON_Delete(json);
+    return true;
+}
+
+/************************************************
  * ErrorModel DTO *
  ************************************************/
 

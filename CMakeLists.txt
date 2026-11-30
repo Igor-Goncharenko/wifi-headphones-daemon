@@ -55,10 +55,13 @@ set(SRC
     src/main.c
     src/app.c
     src/logger.c
+
     src/control_api/server.c
     src/control_api/router.c
     src/control_api/handlers.c
     src/control_api/dto.c
+
+    src/devices/discovery.c
 )
 
 add_executable(${PROJECT_NAME} ${SRC})

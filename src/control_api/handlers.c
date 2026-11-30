@@ -1,6 +1,7 @@
 #include "control_api/handlers.h"
 
 #include "control_api/dto.h"
+#include "devices/discovery.h"
 #include "logger.h"
 
 #include <stdarg.h>
@@ -212,6 +213,28 @@ char *get_battery_data(const char *device_id) {
     }
 
     return BatteryDataDTO_to_json(&dto);
+}
+
+/***** DiscoveryRequestDTO *****/
+
+bool start_discovery(const char *json_str, size_t json_str_len) {
+    DiscoveryRequestDTO dto = {0};
+
+    if (!DiscoveryRequestDTO_from_json(json_str, json_str_len, &dto)) {
+        log_error("DiscoveryRequestDTO_from_json failed");
+        return false;
+    }
+
+    if (!discovery_start(dto.duration)) {
+        log_error("discovery_start failed");
+        return false;
+    }
+
+    return true;
+}
+
+bool stop_discovery(void) {
+    return discovery_stop();
 }
 
 /***** ErrorModelDTO *****/

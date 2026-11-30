@@ -93,6 +93,14 @@ typedef struct ErrorModelDTO {
 } ErrorModelDTO;
 
 /************************************************
+ * DiscoveryDTO *
+ ************************************************/
+
+typedef struct DiscoveryRequestDTO {
+    int duration; /* Discovery duration in seconds: from 1 to 30 */
+} DiscoveryRequestDTO;
+
+/************************************************
  * Functions *
  ************************************************/
 
@@ -104,6 +112,8 @@ char *VolumeDataDTO_to_json(const VolumeDataDTO *dto);
 bool VolumeDataDTO_from_json(const char *json_str, size_t len, VolumeDataDTO *dto);
 
 char *BatteryDataDTO_to_json(const BatteryDataDTO *dto);
+
+bool DiscoveryRequestDTO_from_json(const char *json_str, size_t len, DiscoveryRequestDTO *dto);
 
 const char *ErrorModelTypes_to_string(ErrorModelTypes type);
 bool format_iso8601_utc(time_t t, char *buf, size_t buf_size);

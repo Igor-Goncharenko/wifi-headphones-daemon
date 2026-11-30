@@ -1,6 +1,7 @@
 #include "app.h"
 
 #include "control_api/server.h"
+#include "devices/discovery.h"
 #include "logger.h"
 
 #include <stdbool.h>
@@ -33,6 +34,7 @@ static const AppStateHandler FSM_HANDLERS[] = {
 static const size_t FSM_HANDLERS_COUNT = sizeof(FSM_HANDLERS) / sizeof(FSM_HANDLERS[0]);
 
 static void app_destroy(void) {
+    discovery_destroy();
     mtx_destroy(&app.fsm_lock);
 }
 
@@ -50,8 +52,14 @@ bool app_init(void) {
         goto error;
     }
 
+    if (!discovery_init()) {
+        log_error("discovery_init failed");
+        goto error;
+    }
+
     // Call after all initializations
     if (!app_dispatch_event(APP_EVENT_INIT_FINISHED, NULL)) {
+        log_error("app_dispatch_event failed");
         goto error;
     }
 
@@ -72,6 +80,7 @@ void app_stop(void) {
     (void)app_dispatch_event(APP_EVENT_STOP_REQUEST, NULL);
     // Wait for all task to finish and then destroy
     control_api_stop();
+    discovery_stop();
     // And then destroy
     app_destroy();
     log_debug("finished");
