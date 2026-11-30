@@ -1,3 +1,6 @@
 [submodule "libs/mongoose"]
 	path = libs/mongoose
 	url = git@github.com:cesanta/mongoose.git
+[submodule "libs/cJSON"]
+	path = libs/cJSON
+	url = git@github.com:DaveGamble/cJSON.git

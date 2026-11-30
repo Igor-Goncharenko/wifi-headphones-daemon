@@ -27,6 +27,26 @@ target_compile_options(mongoose PRIVATE
     -w
 )
 
+# --- cJSON library --------------------------------------------------------
+
+if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/libs/cJSON/cJSON.c")
+    message(FATAL_ERROR "cJSON submodule missing. Run: git submodule update --init")
+endif()
+
+add_library(cJSON STATIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/libs/cJSON/cJSON.c
+)
+
+target_include_directories(cJSON SYSTEM PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/libs/cJSON
+)
+# target_compile_definitions(cJSON PRIVATE
+#     _DEFAULT_SOURCE
+# )
+# target_compile_options(cJSON PRIVATE
+#     -w
+# )
+
 # --- Main executable ------------------------------------------------------
 
 find_package(Threads REQUIRED)
@@ -37,6 +57,8 @@ set(SRC
     src/logger.c
     src/control_api/server.c
     src/control_api/router.c
+    src/control_api/handlers.c
+    src/control_api/dto.c
 )
 
 add_executable(${PROJECT_NAME} ${SRC})
@@ -60,6 +82,7 @@ target_compile_definitions(${PROJECT_NAME} PRIVATE
 
 target_link_libraries(${PROJECT_NAME} PRIVATE
     mongoose
+    cJSON
     Threads::Threads
 )
 
