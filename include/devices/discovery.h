@@ -1,15 +1,24 @@
 #ifndef DEVICES_DISCOVERY_H
 #define DEVICES_DISCOVERY_H
 
+#include <arpa/inet.h>
+#include <netinet/in.h>
 #include <stdatomic.h>
 #include <stdbool.h>
+#include <sys/socket.h>
 #include <threads.h>
+
+#define STARTER_POLL_MS 100
+
+#define DISCOVERY_PORT 5555
+#define MULTICAST_GROUP "224.1.1.1"
 
 typedef struct DiscoveryServer {
     bool initialized;
 
     atomic_bool discovery_running;
-    thrd_t discovery_thrd;
+    thrd_t sender_thrd;
+    thrd_t receiver_thrd;
 
     atomic_bool starter_running;
     thrd_t starter_thrd;
@@ -18,6 +27,10 @@ typedef struct DiscoveryServer {
     atomic_int time_left;
 
     mtx_t api_mtx; /* serializes start/stop/destroy */
+
+    int sockfd;
+    struct sockaddr_in addr;
+    struct ip_mreq mreq;
 } DiscoveryServer;
 
 /* Call once per process. */

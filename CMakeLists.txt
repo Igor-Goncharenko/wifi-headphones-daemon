@@ -67,7 +67,10 @@ set(SRC
 
 add_executable(${PROJECT_NAME} ${SRC})
 
-add_compile_definitions(_POSIX_C_SOURCE=200809L)
+add_compile_definitions(
+    _POSIX_C_SOURCE=200809L
+    _GNU_SOURCE
+)
 
 target_include_directories(${PROJECT_NAME} PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/include
