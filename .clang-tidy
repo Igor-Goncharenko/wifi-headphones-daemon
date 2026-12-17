@@ -39,6 +39,7 @@ Checks: >
   -bugprone-unused-raii,
   -bugprone-unused-return-value,
   -bugprone-use-after-move,
+  -bugprone-signed-bitwise,
   -google-readability-braces-around-statements,
   -google-runtime-references,
   -misc-const-correctness,
@@ -69,6 +70,7 @@ Checks: >
   -readability-redundant-string-cstr,
   -readability-simplify-redundant-casting,
   -readability-trailing-comma,
+  -readability-use-concise-preprocessor-directives,
 
   -clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling
 
